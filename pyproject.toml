@@ -1,0 +1,35 @@
+[project]
+name = "test"
+version = "0.1.0"
+description = "A tiny calculator package plus an ML/DL working environment."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "datasets>=5.2.0",
+    "ipykernel>=7.4.0",
+    "jupyter>=1.1.1",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+    "seaborn>=0.13.2",
+    "torch>=2.15.0",
+    "torchaudio>=2.11.1",
+    "torchvision>=0.29.2",
+    "tqdm>=4.70.1",
+    "transformers>=5.27.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.8,<1"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "calculator"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]

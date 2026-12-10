@@ -23,3 +23,23 @@ htmlcov/
 .vscode/
 .idea/
 .DS_Store
+
+# Jupyter
+.ipynb_checkpoints/
+
+# ML artifacts (data, checkpoints, experiment logs)
+data/
+checkpoints/
+runs/
+wandb/
+mlruns/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Environment / secrets
+.env
+
+# Claude Code personal settings (shared settings in .claude/settings.json are committed)
+.claude/settings.local.json
