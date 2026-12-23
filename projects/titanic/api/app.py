@@ -1,22 +1,16 @@
-"""FastAPI dashboard for the Titanic model (served from the repo root: make serve-titanic)."""
+"""Titanic JSON API (metrics + prediction), mounted by the hub under /api/titanic."""
 
 import json
-from pathlib import Path
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi import APIRouter, HTTPException
 
 from .. import METRICS_PATH, MODEL_PATH
 from ..data import FEATURES, add_features
 from .schemas import Passenger, Prediction
 
-STATIC = Path(__file__).parent / "static"
-
-app = FastAPI(title="Titanic model dashboard")
-app.mount("/static", StaticFiles(directory=STATIC), name="static")
+router = APIRouter()
 
 
 def _require_artifacts() -> None:
@@ -24,18 +18,13 @@ def _require_artifacts() -> None:
         raise HTTPException(503, "Artifacts missing: run `make train-titanic` first.")
 
 
-@app.get("/")
-def dashboard() -> FileResponse:
-    return FileResponse(STATIC / "index.html")
-
-
-@app.get("/api/metrics")
+@router.get("/metrics")
 def metrics() -> dict:
     _require_artifacts()
     return json.loads(METRICS_PATH.read_text())
 
 
-@app.post("/api/predict")
+@router.post("/predict")
 def predict(p: Passenger) -> Prediction:
     _require_artifacts()
     model = joblib.load(MODEL_PATH)["model"]

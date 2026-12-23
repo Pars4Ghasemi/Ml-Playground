@@ -1,6 +1,6 @@
 # Iris classifier + FastAPI dashboard
 
-A small end-to-end example: train a classifier on the Iris dataset (package + notebook), export the model and its metrics, and serve a dashboard and prediction API with FastAPI.
+A small end-to-end example: train a classifier on the Iris dataset (package + notebook), export the model and its metrics, and show it in the shared dashboard (`projects/hub`) and serve a prediction API with FastAPI.
 
 ## Contents
 
@@ -8,8 +8,8 @@ A small end-to-end example: train a classifier on the Iris dataset (package + no
 |---|---|
 | `data.py` | Load data (shape/NaN asserts) and stratified split |
 | `train.py` | Candidates, CV, selection, single test evaluation, artifact export (`python -m iris_detection.train`) |
-| `api/app.py`, `api/schemas.py` | FastAPI routes and pydantic models |
-| `api/static/` | Dashboard front end: `index.html`, `style.css`, `dashboard.js` (no CDN, no build step) |
+| `api/app.py`, `api/schemas.py` | FastAPI router and pydantic models (mounted by the hub) |
+| `export.py` | Writes `artifacts/model.json` (scaler + softmax weights) for in-browser inference |
 | `notebooks/iris_training.ipynb` | Thin notebook: explore, call the package, plot |
 | `artifacts/` | `model.joblib` + `metrics.json` (generated; committed because tiny) |
 | `../../tests/iris_detection/` | Split/baseline tests and API tests |
@@ -48,9 +48,9 @@ Caveats: the test set is 30 samples, so one sample moves accuracy by 3.3 points.
 
 ## Dashboard / API
 
-- `GET /` — dashboard: test KPIs vs. baseline, CV bars, feature importance, confusion matrix, per-class table, petal scatter (ring = test points), and a live prediction form. It is plain HTML/CSS/JS served from `api/static/`, supports dark mode, and needs no CDN or build step.
-- `GET /api/metrics` — contents of `metrics.json`.
-- `POST /api/predict` — body `{"sepal_length":5.1,"sepal_width":3.5,"petal_length":1.4,"petal_width":0.2}` (cm, each in (0, 20]); returns the predicted class and class probabilities. Invalid input returns 422.
+- Dashboard tab: test KPIs vs. baseline, CV comparison, feature importance, confusion matrix, per-class table, petal scatter with a live marker, and an in-browser prediction panel (`hub/static/iris.js`).
+- `GET /api/iris_detection/metrics` — contents of `metrics.json`.
+- `POST /api/iris_detection/predict` — body `{"sepal_length":5.1,"sepal_width":3.5,"petal_length":1.4,"petal_width":0.2}` (cm, each in (0, 20]); returns the predicted class and class probabilities. Invalid input returns 422.
 - If the artifacts are missing, the API returns 503 asking you to run `make train`.
 
 ## Design notes

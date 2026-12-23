@@ -1,24 +1,15 @@
-"""FastAPI dashboard for the Iris model.
-
-Run from the repo root:  uv run uvicorn iris_detection.api.app:app --app-dir projects --reload
-"""
+"""Iris JSON API (metrics + prediction), mounted by the hub under /api/iris_detection."""
 
 import json
-from pathlib import Path
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi import APIRouter, HTTPException
 
 from .. import METRICS_PATH, MODEL_PATH
 from .schemas import Measurements, Prediction
 
-STATIC = Path(__file__).parent / "static"
-
-app = FastAPI(title="Iris model dashboard")
-app.mount("/static", StaticFiles(directory=STATIC), name="static")
+router = APIRouter()
 
 
 def _load() -> tuple[dict, dict]:
@@ -27,17 +18,12 @@ def _load() -> tuple[dict, dict]:
     return joblib.load(MODEL_PATH), json.loads(METRICS_PATH.read_text())
 
 
-@app.get("/")
-def dashboard() -> FileResponse:
-    return FileResponse(STATIC / "index.html")
-
-
-@app.get("/api/metrics")
+@router.get("/metrics")
 def metrics() -> dict:
     return _load()[1]
 
 
-@app.post("/api/predict")
+@router.post("/predict")
 def predict(m: Measurements) -> Prediction:
     bundle, _ = _load()
     row = pd.DataFrame(

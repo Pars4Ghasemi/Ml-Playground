@@ -22,7 +22,7 @@ from sklearn.model_selection import StratifiedKFold, cross_validate
 from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from . import ARTIFACT_DIR, METRICS_PATH, MODEL_PATH
+from . import ARTIFACT_DIR, METRICS_PATH, MODEL_JSON_PATH, MODEL_PATH
 from .data import (
     CATEGORICAL,
     HF_DATASET,
@@ -33,6 +33,7 @@ from .data import (
     load_raw,
     split_data,
 )
+from .export import export_model
 
 
 def preprocessor(scale: bool) -> ColumnTransformer:
@@ -145,6 +146,7 @@ def train(seed: int = SEED) -> dict:
     ARTIFACT_DIR.mkdir(exist_ok=True)
     joblib.dump({"model": model}, MODEL_PATH)
     METRICS_PATH.write_text(json.dumps(metrics, indent=2))
+    export_model(model, MODEL_JSON_PATH)
     return metrics
 
 
