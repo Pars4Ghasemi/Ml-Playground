@@ -1,5 +1,5 @@
 [project]
-name = "mini-ml-dl-projects"
+name = "ml-playground"
 version = "0.1.0"
 description = "A collection of small, self-contained ML/DL projects sharing one uv environment."
 readme = "README.md"

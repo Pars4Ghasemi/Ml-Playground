@@ -4,7 +4,7 @@ Guidance for Claude Code (claude.ai/code) when working in this repository.
 
 ## Overview
 
-`mini-ml-dl-projects`: a collection of small, self-contained ML/DL projects sharing one uv environment (Python 3.12, `.python-version`). Dependencies live in the root `pyproject.toml` and `uv.lock`. Projects: `projects/iris_detection` and `projects/titanic` (Hugging Face `phihung/titanic`), each with a training pipeline, notebook and FastAPI dashboard.
+`Ml-Playground`: a collection of small, self-contained ML/DL projects sharing one uv environment (Python 3.12, `.python-version`). Dependencies live in the root `pyproject.toml` and `uv.lock`. Projects: `projects/iris_detection` and `projects/titanic` (Hugging Face `phihung/titanic`), each with a training pipeline, notebook and FastAPI dashboard.
 
 ## Commands
 
@@ -36,4 +36,4 @@ uv add <pkg> / uv add --dev <pkg>
 
 ## Remote
 
-`origin` is `git@github.com:Pars4Ghasemi/mini-ml-dl-projects.git`, SSH, default branch `main`. Work on feature branches and open PRs; do not push to `main` directly.
+`origin` is `git@github.com:Pars4Ghasemi/Ml-Playground.git`, SSH, default branch `main`. Work on feature branches and open PRs; do not push to `main` directly.
