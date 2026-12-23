@@ -37,7 +37,7 @@ document.getElementById('app').append(
     h('a', { class: 'brand', href: '#/' }, h('span', { class: 'logo', 'aria-hidden': 'true' }, '◆'), 'Mini ML/DL projects'), tabs, themeBtn)),
   main,
   h('footer', {}, 'Models are exported to JSON and run entirely in your browser. ',
-    h('a', { href: 'https://github.com/Pars4Ghasemi/mini-ml-dl-projects' }, 'Source on GitHub')));
+    h('a', { href: 'https://github.com/Pars4Ghasemi/Ml-Playground' }, 'Source on GitHub')));
 
 let token = 0;
 async function route() {

@@ -1,4 +1,4 @@
-# mini-ml-dl-projects
+# Ml-Playground
 
 A collection of small, self-contained ML/DL projects that share one [uv](https://docs.astral.sh/uv/) environment (Python 3.12).
 
@@ -6,7 +6,7 @@ A collection of small, self-contained ML/DL projects that share one [uv](https:/
 
 One dashboard with a tab per project: KPIs vs. a baseline, model comparison, confusion matrix, feature importance, project-specific charts and a **live prediction panel**. The models are exported to JSON (`artifacts/model.json`) and run in the browser, so the same front end works from the FastAPI hub and from static hosting.
 
-- **Live:** deployed to GitHub Pages on every push to `main` (`.github/workflows/pages.yml`). The URL is shown in the repo's *Settings → Pages* and in the Actions run.
+- **Live:** https://pars4ghasemi.github.io/Ml-Playground/ (GitHub Pages, redeployed on every push to `main` by `.github/workflows/pages.yml`).
 - **Local:** `make serve` → http://127.0.0.1:8000 (also exposes `/api/<project>/metrics` and `/api/<project>/predict`; see `/docs`).
 
 ## Projects
