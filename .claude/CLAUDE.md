@@ -4,7 +4,7 @@ Guidance for Claude Code (claude.ai/code) when working in this repository.
 
 ## Overview
 
-`mini-ml-dl-projects`: a collection of small, self-contained ML/DL projects sharing one uv environment (Python 3.12, `.python-version`). Dependencies live in the root `pyproject.toml` and `uv.lock`. Currently one project: `projects/iris_detection` (training pipeline, notebook, FastAPI dashboard).
+`mini-ml-dl-projects`: a collection of small, self-contained ML/DL projects sharing one uv environment (Python 3.12, `.python-version`). Dependencies live in the root `pyproject.toml` and `uv.lock`. Projects: `projects/iris_detection` and `projects/titanic` (Hugging Face `phihung/titanic`), each with a training pipeline, notebook and FastAPI dashboard.
 
 ## Commands
 
@@ -14,6 +14,7 @@ Always go through uv (or `make`, which wraps it). Never `pip` or a bare `python`
 make sync     # uv sync
 make train    # PYTHONPATH=projects uv run python -m iris_detection.train
 make serve    # uvicorn iris_detection.api.app:app --app-dir projects --reload
+make train-titanic / make serve-titanic   # Titanic, port 8001
 make test     # uv run pytest -q   (single test: uv run pytest tests/iris_detection/test_api.py::test_predict -q)
 make lint     # ruff check --fix . && ruff format .
 uv add <pkg> / uv add --dev <pkg>
@@ -25,6 +26,7 @@ uv add <pkg> / uv add --dev <pkg>
 - Tests mirror projects: `tests/<name>/`. Keep logic in the package (testable); notebooks stay thin and only call it.
 - A new project needs `projects/<name>/__init__.py`, tests in `tests/<name>/`, its own README, and a row in the root README table.
 - Iris: split happens before fitting, model selection uses CV on train only, the test set is evaluated once. Artifacts (`model.joblib`, `metrics.json`) are committed because tiny; retrain with `make train` after upgrading scikit-learn. Loading joblib files is only safe from trusted sources.
+- Titanic: imputation/encoding live inside the sklearn `Pipeline` (fit on training folds only); selection by CV ROC AUC; the HF dataset is not revision-pinned. Pytest runs with `--import-mode=importlib` because test basenames repeat across projects.
 - Dashboard front end is plain static files in `api/static/` (no CDN, no build step); API routes are `/`, `/api/metrics`, `/api/predict`.
 - Ruff is configured in `pyproject.toml` (line length 100, notebooks excluded).
 - Local GPU is Apple Silicon `mps`; select device cuda → mps → cpu, never hardcode `"cuda"`. The sklearn projects run on CPU.

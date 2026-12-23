@@ -7,13 +7,15 @@ A collection of small, self-contained ML/DL projects that share one [uv](https:/
 | Project | What it is |
 |---|---|
 | [`projects/iris_detection`](projects/iris_detection/README.md) | Iris species classifier: tested training pipeline, notebook, FastAPI dashboard + prediction API |
+| [`projects/titanic`](projects/titanic/README.md) | Titanic survival classifier on a Hugging Face dataset: pipelines with imputation, CV, dashboard on port 8001 |
 
 ## Quickstart
 
 ```sh
 make sync     # uv sync
 make train    # train Iris model, write artifacts
-make serve    # dashboard at http://127.0.0.1:8000
+make serve    # Iris dashboard at http://127.0.0.1:8000
+make train-titanic && make serve-titanic   # Titanic dashboard at http://127.0.0.1:8001
 make test     # pytest
 make lint     # ruff check --fix + format
 ```

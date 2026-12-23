@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Titanic model dashboard</title>
+<link rel="stylesheet" href="/static/style.css"></head><body><main>
+<h1>Titanic model dashboard <small id="model" style="color:var(--mut);font-weight:400"></small></h1>
+<section class="card wide"><h2>Test-set performance</h2><div class="kpis" id="kpis"></div></section>
+<section class="card"><h2>Cross-validation ROC AUC (train only)</h2><div id="cv"></div></section>
+<section class="card"><h2>Permutation importance (test, ROC AUC drop)</h2><div id="fi"></div></section>
+<section class="card"><h2>Confusion matrix (test)</h2><div id="cm"></div></section>
+<section class="card"><h2>ROC curve (test)</h2><svg id="roc" viewBox="0 0 260 240" width="100%"></svg></section>
+<section class="card"><h2>Survival rate by sex</h2><div id="sex"></div><h2 style="margin-top:14px">by class</h2><div id="cls"></div></section>
+<section class="card"><h2>Try a passenger</h2><form id="f">
+<label>Class<select name="pclass"><option>1</option><option>2</option><option selected>3</option></select></label>
+<label>Sex<select name="sex"><option>female</option><option selected>male</option></select></label>
+<label>Age<input name="age" type="number" step="1" min="0" value="30" required></label>
+<label>Fare<input name="fare" type="number" step="0.5" min="0" value="8" required></label>
+<label>Siblings/spouses<input name="sibsp" type="number" min="0" value="0" required></label>
+<label>Parents/children<input name="parch" type="number" min="0" value="0" required></label>
+<label>Embarked<select name="embarked"><option>S</option><option>C</option><option>Q</option></select></label>
+<button>Predict</button></form><div id="out" style="margin-top:12px"></div></section>
+<script src="/static/dashboard.js"></script></main></body></html>
