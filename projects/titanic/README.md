@@ -3,7 +3,7 @@
 Binary classification (survived / died) on the Titanic passenger table, loaded from the Hugging Face Hub (`phihung/titanic`, 891 labelled rows; `datasets.load_dataset`, cached locally after the first download).
 
 ```bash
-make train-titanic && make serve-titanic    # http://127.0.0.1:8001
+make train-titanic && make serve    # shared dashboard, http://127.0.0.1:8000/#/titanic
 make test
 ```
 
@@ -13,7 +13,8 @@ make test
 |---|---|
 | `data.py` | Hub loading, row-wise feature engineering (`FamilySize`), stratified split |
 | `train.py` | Pipelines, 5-fold CV, selection, one test evaluation, artifact export |
-| `api/` | FastAPI app (`/`, `/api/metrics`, `/api/predict`), pydantic schemas, static front end |
+| `api/` | FastAPI router (`/api/titanic/metrics`, `/api/titanic/predict`) and pydantic schemas, mounted by the hub |
+| `export.py` | Writes `artifacts/model.json` (all 300 trees, float32 thresholds) for in-browser inference |
 | `notebooks/titanic_training.ipynb` | Thin exploration notebook |
 | `artifacts/` | `model.joblib` + `metrics.json` (committed, small; retrain after upgrading scikit-learn) |
 

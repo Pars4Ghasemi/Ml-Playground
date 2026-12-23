@@ -19,8 +19,9 @@ from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from . import ARTIFACT_DIR, METRICS_PATH, MODEL_PATH
+from . import ARTIFACT_DIR, METRICS_PATH, MODEL_JSON_PATH, MODEL_PATH
 from .data import SEED, load_data, split_data
+from .export import export_model
 
 
 def candidates(seed: int = SEED) -> dict[str, BaseEstimator]:
@@ -110,6 +111,7 @@ def train(seed: int = SEED) -> dict:
         {"model": model, "feature_names": feature_names, "class_names": class_names}, MODEL_PATH
     )
     METRICS_PATH.write_text(json.dumps(metrics, indent=2))
+    export_model(model, feature_names, class_names, MODEL_JSON_PATH)
     return metrics
 
 

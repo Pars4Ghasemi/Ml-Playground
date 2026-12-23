@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
+from hub.app import app
 from titanic import MODEL_PATH
-from titanic.api.app import app
 
 BASE = {
     "pclass": 1,
@@ -21,20 +21,16 @@ def client() -> TestClient:
     return TestClient(app)
 
 
-def test_dashboard_and_static(client):
-    assert "Titanic model dashboard" in client.get("/").text
-    assert client.get("/static/dashboard.js").status_code == 200
-
-
 def test_metrics(client):
-    m = client.get("/api/metrics").json()
+    m = client.get("/api/titanic/metrics").json()
     assert m["test"]["accuracy"] > m["test"]["baseline_accuracy"]
 
 
 def test_predict_ordering(client):
-    rich_woman = client.post("/api/predict", json=BASE).json()
+    rich_woman = client.post("/api/titanic/predict", json=BASE).json()
     poor_man = client.post(
-        "/api/predict", json={**BASE, "pclass": 3, "sex": "male", "fare": 7.5, "embarked": "S"}
+        "/api/titanic/predict",
+        json={**BASE, "pclass": 3, "sex": "male", "fare": 7.5, "embarked": "S"},
     ).json()
     assert 0 <= poor_man["probability"] <= 1
     assert rich_woman["probability"] > poor_man["probability"]
@@ -43,4 +39,4 @@ def test_predict_ordering(client):
 
 @pytest.mark.parametrize("bad", [{"pclass": 4}, {"sex": "x"}, {"age": -1}, {"embarked": "Z"}])
 def test_predict_rejects_bad_input(client, bad):
-    assert client.post("/api/predict", json={**BASE, **bad}).status_code == 422
+    assert client.post("/api/titanic/predict", json={**BASE, **bad}).status_code == 422
