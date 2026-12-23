@@ -1,35 +1,35 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for Claude Code (claude.ai/code) when working in this repository.
 
 ## Overview
 
-A small Python package, `calculator`, with standard library `unittest` tests. The project is also an ML/DL workspace (PyTorch, transformers, scikit-learn, pandas, Jupyter). It is managed with **uv** and pinned to Python 3.12 (`.python-version`). Dependencies are declared in `pyproject.toml` and locked in `uv.lock`.
+`mini-ml-dl-projects`: a collection of small, self-contained ML/DL projects sharing one uv environment (Python 3.12, `.python-version`). Dependencies live in the root `pyproject.toml` and `uv.lock`. Currently one project: `projects/iris_detection` (training pipeline, notebook, FastAPI dashboard).
 
 ## Commands
 
-Always go through uv. Don't call `pip` or a bare `python`. The `.venv` is gitignored and is recreated with `uv sync`.
+Always go through uv (or `make`, which wraps it). Never `pip` or a bare `python`. `.venv` is gitignored.
 
 ```sh
-uv sync                                   # create/update .venv from uv.lock
-uv add <pkg> / uv add --dev <pkg>         # add a dependency (updates pyproject + lock)
-
-# Tests: all, or a single file / class / method
-uv run python -m unittest discover -s tests -v
-uv run python -m unittest tests.test_core.TestCalculator.test_divide_by_zero -v
-
-uv run ruff check .                       # lint
-uv run jupyter lab                        # notebooks
+make sync     # uv sync
+make train    # PYTHONPATH=projects uv run python -m iris_detection.train
+make serve    # uvicorn iris_detection.api.app:app --app-dir projects --reload
+make test     # uv run pytest -q   (single test: uv run pytest tests/iris_detection/test_api.py::test_predict -q)
+make lint     # ruff check --fix . && ruff format .
+uv add <pkg> / uv add --dev <pkg>
 ```
 
-## Structure
+## Structure and conventions
 
-- `calculator` is installed into the venv in editable mode through the `uv_build` backend (`[tool.uv.build-backend] module-name = "calculator"`). That's why tests can do `from calculator import ...` without `PYTHONPATH`. If the package is renamed, update `module-name`.
-- `src/calculator/core.py` holds the implementations. `__init__.py` re-exports them through `__all__`, so a new public function has to be added in both places.
-- `divide` raises `ZeroDivisionError` with a custom message instead of relying on Python's built-in error.
-- On this Apple Silicon machine PyTorch uses the `mps` device (no CUDA).
-- `.gitignore` excludes `.venv`, data, checkpoints (`*.pt`, `*.safetensors`, …), experiment logs and `.claude/settings.local.json`. The shared `.claude/settings.json` is committed.
+- `projects/<name>/` is one importable package per project (code, `notebooks/`, `artifacts/`). The root is not a package (`[tool.uv] package = false`); `pythonpath = ["projects"]` in pytest config and `PYTHONPATH=projects` / `--app-dir projects` elsewhere make `import iris_detection` work. No `src/` layout.
+- Tests mirror projects: `tests/<name>/`. Keep logic in the package (testable); notebooks stay thin and only call it.
+- A new project needs `projects/<name>/__init__.py`, tests in `tests/<name>/`, its own README, and a row in the root README table.
+- Iris: split happens before fitting, model selection uses CV on train only, the test set is evaluated once. Artifacts (`model.joblib`, `metrics.json`) are committed because tiny; retrain with `make train` after upgrading scikit-learn. Loading joblib files is only safe from trusted sources.
+- Dashboard front end is plain static files in `api/static/` (no CDN, no build step); API routes are `/`, `/api/metrics`, `/api/predict`.
+- Ruff is configured in `pyproject.toml` (line length 100, notebooks excluded).
+- Local GPU is Apple Silicon `mps`; select device cuda → mps → cpu, never hardcode `"cuda"`. The sklearn projects run on CPU.
+- `.gitignore` excludes `.venv`, data, checkpoints (`*.pt`, `*.safetensors`, ...), experiment logs and `.claude/settings.local.json`; `.claude/settings.json` is committed.
 
 ## Remote
 
-`origin` is `git@github.com:Pars4Ghasemi/test.git` (private), pushed over SSH, with `main` as the default branch.
+`origin` is `git@github.com:Pars4Ghasemi/mini-ml-dl-projects.git`, SSH, default branch `main`. Work on feature branches and open PRs; do not push to `main` directly.

@@ -1,40 +1,38 @@
-# test
+# mini-ml-dl-projects
 
-A tiny calculator package with unit tests, plus a ready-to-use ML/DL environment managed by [uv](https://docs.astral.sh/uv/).
+A collection of small, self-contained ML/DL projects that share one [uv](https://docs.astral.sh/uv/) environment (Python 3.12).
 
-## Setup
+## Projects
 
-Requires `uv`. Python 3.12 is pinned in `.python-version`; uv downloads it if missing.
+| Project | What it is |
+|---|---|
+| [`projects/iris_detection`](projects/iris_detection/README.md) | Iris species classifier: tested training pipeline, notebook, FastAPI dashboard + prediction API |
 
-```sh
-uv sync          # creates .venv and installs everything from uv.lock
-```
-
-## Stack
-
-- **Data / numerics:** numpy, pandas, scipy
-- **Classical ML:** scikit-learn
-- **Deep learning:** torch, torchvision, torchaudio (Apple Silicon GPU via MPS)
-- **NLP / models:** transformers, datasets
-- **Visualization:** matplotlib, seaborn
-- **Notebooks:** jupyter, ipykernel
-- **Dev:** pytest, ruff
-
-Add packages with `uv add <pkg>` (or `uv add --dev <pkg>`); never `pip install` into `.venv`.
-
-## Running
+## Quickstart
 
 ```sh
-uv run python -m unittest discover -s tests -v   # tests
-uv run jupyter lab                               # notebooks
-uv run ruff check .                              # lint
+make sync     # uv sync
+make train    # train Iris model, write artifacts
+make serve    # dashboard at http://127.0.0.1:8000
+make test     # pytest
+make lint     # ruff check --fix + format
 ```
-
-In VS Code, select `.venv/bin/python` as the interpreter / notebook kernel.
 
 ## Layout
 
 ```
-src/calculator/   # package source
-tests/            # unittest test suite
+projects/<name>/     # one folder per project (importable package: code, notebooks/, artifacts/)
+tests/<name>/        # tests mirror the project folders
+pyproject.toml       # single shared dependency set; pytest uses pythonpath=projects
+.claude/             # Claude Code guidance and shared settings
 ```
+
+## Stack
+
+numpy, pandas, scipy, scikit-learn, torch/torchvision/torchaudio (Apple `mps` locally), transformers, datasets, matplotlib, seaborn, jupyter, FastAPI + uvicorn. Dev: pytest, ruff, httpx.
+
+Add dependencies with `uv add <pkg>` (`--dev` for tooling); never `pip install`.
+
+## Adding a project
+
+Create `projects/<name>/` with an `__init__.py`, put tests in `tests/<name>/`, and add a row to the table above.

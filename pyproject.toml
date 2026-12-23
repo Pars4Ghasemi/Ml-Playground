@@ -1,7 +1,7 @@
 [project]
-name = "test"
+name = "mini-ml-dl-projects"
 version = "0.1.0"
-description = "A tiny calculator package plus an ML/DL working environment."
+description = "A collection of small, self-contained ML/DL projects sharing one uv environment."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -23,12 +23,8 @@ dependencies = [
     "uvicorn[standard]>=0.58.0",
 ]
 
-[build-system]
-requires = ["uv_build>=0.8,<1"]
-build-backend = "uv_build"
-
-[tool.uv.build-backend]
-module-name = "calculator"
+[tool.uv]
+package = false
 
 [dependency-groups]
 dev = [
@@ -37,3 +33,11 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["projects"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["*.ipynb"]

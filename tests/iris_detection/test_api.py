@@ -1,25 +1,22 @@
-import importlib.util
-from pathlib import Path
-
 import pytest
 from fastapi.testclient import TestClient
+from iris_detection import MODEL_PATH
+from iris_detection.api.app import app
 
-APP = Path(__file__).parent.parent / "iris database" / "app.py"
+FIELDS = ["sepal_length", "sepal_width", "petal_length", "petal_width"]
 
 
 @pytest.fixture(scope="module")
 def client() -> TestClient:
-    if not (APP.parent / "model.joblib").exists():
-        pytest.skip("run iris_training.ipynb first")
-    spec = importlib.util.spec_from_file_location("iris_app", APP)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return TestClient(mod.app)
+    if not MODEL_PATH.exists():
+        pytest.skip("run `make train` first")
+    return TestClient(app)
 
 
-def test_dashboard_page(client):
-    r = client.get("/")
-    assert r.status_code == 200 and "Iris model dashboard" in r.text
+def test_dashboard_and_static(client):
+    assert "Iris model dashboard" in client.get("/").text
+    assert client.get("/static/dashboard.js").status_code == 200
+    assert client.get("/static/style.css").status_code == 200
 
 
 def test_metrics(client):
@@ -37,10 +34,7 @@ def test_metrics(client):
     ],
 )
 def test_predict(client, row, label):
-    body = dict(
-        zip(["sepal_length", "sepal_width", "petal_length", "petal_width"], row)
-    )
-    r = client.post("/api/predict", json=body).json()
+    r = client.post("/api/predict", json=dict(zip(FIELDS, row))).json()
     assert r["prediction"] == label
     assert abs(sum(r["probabilities"].values()) - 1) < 1e-6
 
